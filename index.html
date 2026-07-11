@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Speed-to-Lead Agent — Demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+<style>
+  /* ============ SPEED-TO-LEAD AGENT — SCRIPTED PROTOTYPE (zero API cost) ============ */
+  :root {
+    --navy: #0d2440; --navy-2: #12304f;
+    --blue: #1d6fe0; --blue-d: #145bc0; --accent: #ff7a1a;
+    --ink: #16202e; --ink-2: #51606f; --ink-3: #8896a5;
+    --line: #e5eaf0; --paper: #f4f7fb; --white: #ffffff; --ok: #16a06a;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --shadow: 0 20px 50px -20px rgba(13, 36, 64, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .topbar { background: var(--navy); color: #fff; }
+  .topbar-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+  .brand .dot { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--blue), var(--accent)); display: grid; place-items: center; font-size: 16px; flex: none; }
+  .topbar-r { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  .phone { font-weight: 700; white-space: nowrap; }
+  .phone span { opacity: 0.7; font-weight: 500; margin-right: 4px; }
+  .viewtoggle { display: inline-flex; background: rgba(255,255,255,0.1); border-radius: 999px; padding: 3px; font-size: 12.5px; font-weight: 600; }
+  .viewtoggle button { border: 0; background: transparent; color: #cdd8e6; padding: 6px 13px; border-radius: 999px; cursor: pointer; font: inherit; white-space: nowrap; }
+  .viewtoggle button.on { background: #fff; color: var(--navy); }
+
+  .hero { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; background: radial-gradient(circle, rgba(29,111,224,0.32), transparent 70%); }
+  .hero-in { max-width: 1120px; margin: 0 auto; padding: 62px 24px 74px; position: relative; z-index: 1; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14); color: #dfe9f6; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+  .badge .pulse { width: 8px; height: 8px; border-radius: 50%; background: #35d07f; animation: p 2s infinite; }
+  @keyframes p { 0%,100% { box-shadow: 0 0 0 0 rgba(53,208,127,0.5);} 50%{ box-shadow: 0 0 0 6px rgba(53,208,127,0);} }
+  .hero h1 { font-size: clamp(28px, 5vw, 50px); line-height: 1.05; letter-spacing: -0.02em; margin: 18px 0 0; max-width: 15ch; font-weight: 820; }
+  .hero p { color: #c3d2e4; font-size: 18px; margin: 16px 0 0; max-width: 46ch; }
+  .hero-cta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+  .btn { border: 0; font: inherit; font-weight: 700; font-size: 15px; padding: 14px 22px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; transition: transform .15s ease, background .15s ease; }
+  .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { transform: translateY(-1px); background: #ff8a35; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); } .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+  .trust { display: flex; gap: 26px; margin-top: 38px; flex-wrap: wrap; color: #b9c8dc; font-size: 13.5px; }
+  .trust b { color: #fff; } .stars { color: #ffc531; letter-spacing: 2px; }
+
+  .strip { max-width: 1120px; margin: 0 auto; padding: 34px 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card .ic { width: 40px; height: 40px; border-radius: 10px; background: #eaf2fe; color: var(--blue); display: grid; place-items: center; font-size: 20px; margin-bottom: 12px; }
+  .card h3 { font-size: 16px; margin-bottom: 5px; } .card p { color: var(--ink-2); font-size: 14px; }
+  .footnote { max-width: 1120px; margin: 0 auto; padding: 8px 24px 60px; color: var(--ink-3); font-size: 12.5px; }
+
+  .launcher { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 12px; }
+  .launcher-lbl { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--ink); max-width: 210px; }
+  .launcher-lbl small { display: block; color: var(--ink-3); font-weight: 500; }
+  .launcher-btn { width: 62px; height: 62px; border-radius: 50%; border: 0; cursor: pointer; background: linear-gradient(135deg, var(--blue), var(--blue-d)); color: #fff; font-size: 26px; box-shadow: var(--shadow); display: grid; place-items: center; position: relative; flex: none; }
+  .launcher-btn .badge-n { position: absolute; top: -3px; right: -3px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; }
+
+  .chat { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 384px; max-width: calc(100vw - 32px); height: 600px; max-height: calc(100vh - 40px); background: #fff; border-radius: 18px; box-shadow: var(--shadow); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--line); }
+  .chat.open { display: flex; animation: chatIn .32s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes chatIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  .chat-head { background: var(--navy); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .chat-head .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--accent)); display: grid; place-items: center; font-size: 19px; flex: none; }
+  .chat-head .nm { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .chat-head .st { font-size: 12px; color: #9fd8b6; display: flex; align-items: center; gap: 6px; }
+  .chat-head .st .g { width: 7px; height: 7px; border-radius: 50%; background: #35d07f; }
+  .chat-head .hbtn { background: rgba(255,255,255,0.12); border: 0; color: #dbe6f2; width: 30px; height: 30px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  .chat-head .hbtn:hover { background: rgba(255,255,255,0.2); }
+  .chat-head .grow { margin-left: auto; display: flex; gap: 7px; }
+  .msgs { flex: 1; overflow-y: auto; padding: 18px 16px 8px; background: var(--paper); display: flex; flex-direction: column; gap: 4px; }
+  .row { display: flex; margin-top: 8px; } .row.bot { justify-content: flex-start; } .row.me { justify-content: flex-end; }
+  .bubble { max-width: 82%; padding: 10px 13px; border-radius: 15px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 1px 1px rgba(13,36,64,0.04); }
+  .bot .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; color: var(--ink); }
+  .me .bubble { background: var(--blue); color: #fff; border-bottom-right-radius: 5px; }
+  .meta { font-size: 10.5px; color: var(--ink-3); margin: 3px 4px 0; }
+  .typing { display: inline-flex; gap: 4px; padding: 13px 15px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: #b8c4d2; animation: tw 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay:.18s; } .typing span:nth-child(3){ animation-delay:.36s; }
+  @keyframes tw { 0%,60%,100%{ transform: translateY(0); opacity:.5; } 30%{ transform: translateY(-5px); opacity:1; } }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 12px; }
+  .quick button { border: 1.5px solid #cfe0f6; background: #fff; color: var(--blue-d); font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 13px; border-radius: 999px; cursor: pointer; transition: background .12s, border-color .12s; }
+  .quick button:hover { background: #eef5ff; border-color: var(--blue); }
+  .composer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; background: #fff; align-items: center; }
+  .composer input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 11px 15px; font: inherit; font-size: 14px; outline: none; }
+  .composer input:focus { border-color: var(--blue); }
+  .composer input:disabled { background: #f3f5f8; color: var(--ink-3); }
+  .composer .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--blue); color: #fff; font-size: 17px; cursor: pointer; flex: none; transition: opacity .15s; }
+  .composer .send:disabled { opacity: .35; cursor: default; }
+  .brandline { text-align: center; font-size: 11px; color: var(--ink-3); padding: 7px; background: #fff; border-top: 1px solid var(--line); }
+
+  .owner { position: fixed; inset: 0; z-index: 90; background: rgba(9,22,40,0.5); backdrop-filter: blur(3px); display: none; align-items: stretch; justify-content: flex-end; }
+  .owner.open { display: flex; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .owner-panel { width: 460px; max-width: 100vw; background: var(--paper); height: 100%; overflow-y: auto; padding: 24px; animation: slide .3s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .owner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .owner-head h2 { font-size: 18px; letter-spacing: -0.01em; }
+  .owner-head .x { background: #fff; border: 1px solid var(--line); width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 18px; flex: none; }
+  .owner-sub { color: var(--ink-2); font-size: 13.5px; margin-bottom: 18px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 15px; }
+  .stat .n { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; } .stat .n.ok { color: var(--ok); } .stat .n.warn { color: var(--accent); }
+  .stat .k { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
+  .lead-card { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 12px; padding: 15px; margin-bottom: 12px; animation: chatIn .3s ease both; }
+  .lead-card.empty { border-left-color: var(--line); color: var(--ink-3); text-align: center; font-size: 14px; padding: 30px 15px; }
+  .lead-card .lc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .lead-card .who { font-weight: 700; font-size: 15px; }
+  .lead-card .tag { font-size: 11px; font-weight: 700; color: var(--ok); background: #e7f7ef; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .lead-card .tag.hot { color: #c23b12; background: #fdeee6; }
+  .lead-card dl { display: grid; grid-template-columns: 90px 1fr; gap: 5px 8px; font-size: 13.5px; }
+  .lead-card dt { color: var(--ink-3); } .lead-card dd { color: var(--ink); font-weight: 500; word-break: break-word; }
+  .roi { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; border-radius: 12px; padding: 16px; margin-top: 4px; font-size: 13.5px; line-height: 1.5; }
+  .roi b { color: #ffd27a; }
+
+  .demo-fab { position: fixed; left: 24px; bottom: 24px; z-index: 55; background: #111a26; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: var(--shadow); display: inline-flex; gap: 9px; align-items: center; }
+  .demo-fab:hover { background: #1c2a3a; }
+  .demo-fab.running { opacity: .7; pointer-events: none; }
+
+  @media (max-width: 760px){
+    .strip { grid-template-columns: 1fr; }
+    .topbar-r .phone { display: none; }
+    .brand { font-size: 16px; }
+    .chat { right: 8px; left: 8px; bottom: 8px; width: auto; max-width: none; height: 80vh; max-height: 80vh; }
+    .launcher { right: 14px; bottom: 14px; }
+    .launcher-lbl { display: none; }
+    .demo-fab { left: 14px; bottom: 14px; padding: 11px 15px; }
+    .demo-fab.hidden-m { display: none; }
+    .owner-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><span class="dot" id="cfgAvatar">🔧</span> <span id="cfgBrand">Business</span></div>
+      <div class="topbar-r">
+        <div class="phone"><span>Call</span> <span id="cfgPhone">—</span></div>
+        <div class="viewtoggle">
+          <button id="tab-customer" class="on" type="button" onclick="setView('customer')">Customer view</button>
+          <button id="tab-owner" type="button" onclick="setView('owner')">Owner view</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-in">
+      <span class="badge"><span class="pulse"></span> Available now · <span id="cfgArea">—</span></span>
+      <h1 id="cfgHeadline">—</h1>
+      <p id="cfgSub">—</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" type="button" onclick="openChat(true)">💬 Get help now</button>
+        <a class="btn btn-ghost" href="#">Our services</a>
+      </div>
+      <div class="trust">
+        <div><span class="stars">★★★★★</span> <b>4.9</b> · 380+ Google reviews</div>
+        <div><b>Gas Safe</b> registered</div>
+        <div><b>12 yrs</b> serving Dublin</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="card"><div class="ic">⚡</div><h3>Fast response</h3><p>Emergency engineers on the road across Dublin, day or night.</p></div>
+    <div class="card"><div class="ic">💶</div><h3>Upfront pricing</h3><p>Fixed quotes before we start. No call-out fee, no surprises.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h3>Fully certified</h3><p>Gas Safe registered, insured, and guaranteed workmanship.</p></div>
+  </div>
+  <p class="footnote">Demo of an AI speed-to-lead agent. The business shown is fictional and every value lives in one <b>CONFIG</b> block. Try the chat (type or tap), hit <b>▶ Play demo</b> to auto-run a capture, then open <b>Owner view</b>.</p>
+
+  <div class="launcher" id="launcher">
+    <div class="launcher-lbl">👋 Need a hand? I can book you in now.<small>Typically replies in seconds</small></div>
+    <button class="launcher-btn" type="button" onclick="openChat(true)" aria-label="Open chat">💬<span class="badge-n">1</span></button>
+  </div>
+
+  <div class="chat" id="chat" role="dialog" aria-label="Chat assistant">
+    <div class="chat-head">
+      <div class="av" id="cfgChatAvatar">🔧</div>
+      <div>
+        <div class="nm" id="cfgChatName">Assistant</div>
+        <div class="st"><span class="g"></span> AI Assistant · online</div>
+      </div>
+      <div class="grow">
+        <button class="hbtn" type="button" onclick="playDemo()" title="Replay demo" aria-label="Replay demo">↻</button>
+        <button class="hbtn" type="button" onclick="closeChat()" aria-label="Close chat">×</button>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <div class="composer">
+      <input id="input" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Type a message" />
+      <button class="send" id="sendBtn" type="button" onclick="sendTyped()" aria-label="Send message">➤</button>
+    </div>
+    <div class="brandline" id="cfgBrandline"></div>
+  </div>
+
+  <div class="owner" id="owner">
+    <div class="owner-panel">
+      <div class="owner-head">
+        <h2 id="cfgOwnerTitle">📋 Lead inbox</h2>
+        <button class="x" type="button" onclick="setView('customer')" aria-label="Close owner view">×</button>
+      </div>
+      <div class="owner-sub">What the business owner sees the moment the agent captures a lead — no app, no chasing.</div>
+      <div class="stat-row">
+        <div class="stat"><div class="n ok" id="statCaptured">0</div><div class="k">Leads captured today</div></div>
+        <div class="stat"><div class="n warn">~40%</div><div class="k">Missed before the agent</div></div>
+      </div>
+      <div id="leadList"><div class="lead-card empty">No leads yet — run the chat and one appears here instantly.</div></div>
+      <div class="roi" id="cfgRoi"></div>
+    </div>
+  </div>
+
+  <button class="demo-fab" id="demoFab" type="button" onclick="playDemo()">▶ Play demo</button>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== CONFIG — edit this block to rebrand in 30 seconds ===================== */
+  var CONFIG = {
+    business:  "Liffey Plumbing & Heating",
+    shortName: "Liffey Plumbing",
+    avatar:    "🔧",
+    phone:     "01 555 0192",
+    area:      "Dublin & surrounding areas",
+    headline:  "Dublin's 24/7 emergency plumbers & heating engineers.",
+    sub:       "Burst pipe, broken boiler, blocked drain — we're out to you fast, with upfront pricing and no call-out fee.",
+    brand:     { primary: "#1d6fe0", primaryDark: "#145bc0", accent: "#ff7a1a", navy: "#0d2440" },
+    greeting:  "Hi 👋 You're through to {short}'s assistant. I can get you booked in right now — what's going on?",
+    services: [
+      { label: "🔥 Boiler not working", keywords: ["boiler","heat","heating","hot water","radiator","warm","cold"] },
+      { label: "💧 Leak / burst pipe",  keywords: ["leak","pipe","burst","water","flood","drip","leaking","pouring"] },
+      { label: "🚿 Blocked drain",      keywords: ["drain","block","clog","toilet","sink","sewer","blocked","backed up"] },
+      { label: "Something else",        keywords: [] }
+    ],
+    ownerTitle: "📋 Lead inbox",
+    roi: "This business gets ~30 enquiries a week and answers maybe 6 in 10. At an average job of <b>€280</b>, the ~12 missed were <b>~€3,360/week</b> walking to a competitor. The agent catches them in seconds — day or night.",
+    poweredBy: "AI assistant · replies in seconds, 24/7"   // set to "" to hide (white-label)
+  };
+  /* ============================================================================================= */
+
+  var $ = function(id){ return document.getElementById(id); };
+  var msgsEl=$('msgs'), quickEl=$('quick'), inputEl=$('input'), sendEl=$('sendBtn'),
+      chatEl=$('chat'), launcherEl=$('launcher'), fabEl=$('demoFab');
+  var lead={}, started=false, captured=0, leadCaptured=false, leadCardEl=null, demoRunning=false;
+  var current=null; // current step object
+  var isMobile = function(){ return window.matchMedia('(max-width: 760px)').matches; };
+
+  // ---- apply config to the page ----
+  function applyConfig(){
+    var b=CONFIG.brand, r=document.documentElement.style;
+    r.setProperty('--blue', b.primary); r.setProperty('--blue-d', b.primaryDark);
+    r.setProperty('--accent', b.accent); r.setProperty('--navy', b.navy);
+    document.title = CONFIG.business + " — AI Speed-to-Lead Agent";
+    $('cfgBrand').textContent=CONFIG.business; $('cfgAvatar').textContent=CONFIG.avatar;
+    $('cfgChatAvatar').textContent=CONFIG.avatar; $('cfgChatName').textContent=CONFIG.shortName;
+    $('cfgPhone').textContent=CONFIG.phone; $('cfgArea').textContent=CONFIG.area;
+    $('cfgHeadline').textContent=CONFIG.headline; $('cfgSub').textContent=CONFIG.sub;
+    $('cfgOwnerTitle').textContent=CONFIG.ownerTitle+" — "+CONFIG.shortName;
+    $('cfgRoi').innerHTML="💡 <b>The pitch:</b> "+CONFIG.roi;
+    $('cfgBrandline').innerHTML = CONFIG.poweredBy ? ("⚡ "+CONFIG.poweredBy) : "";
+    $('cfgBrandline').style.display = CONFIG.poweredBy ? "" : "none";
+  }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+  function nowTime(){ var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h>=12?'pm':'am'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+ap; }
+  function scroll(){ msgsEl.scrollTop=msgsEl.scrollHeight; }
+
+  function addMsg(who,text,meta){
+    var row=document.createElement('div'); row.className='row '+who;
+    var bub=document.createElement('div'); bub.className='bubble'; bub.innerHTML=text;
+    row.appendChild(bub); msgsEl.appendChild(row);
+    if(meta){ var m=document.createElement('div'); m.className='meta'; m.style.alignSelf=who==='me'?'flex-end':'flex-start'; m.textContent=meta; msgsEl.appendChild(m); }
+    scroll();
+  }
+  function typing(){ var r=document.createElement('div'); r.className='row bot'; r.id='typingRow';
+    r.innerHTML='<div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>'; msgsEl.appendChild(r); scroll(); }
+  function stopTyping(){ var t=$('typingRow'); if(t) t.remove(); }
+
+  // composer reflects whether the current step accepts typed input
+  function setComposer(enabled, placeholder){
+    inputEl.disabled=!enabled; sendEl.disabled=!enabled;
+    inputEl.placeholder=placeholder||'Type a message…';
+    if(enabled && !isMobile()) { try{ inputEl.focus(); }catch(e){} }
+  }
+  function setQuick(options){
+    quickEl.innerHTML='';
+    (options||[]).forEach(function(opt){
+      var btn=document.createElement('button'); btn.type='button'; btn.textContent=opt.label;
+      btn.onclick=function(){ if(!demoRunningLock) choose(opt); };
+      quickEl.appendChild(btn);
+    });
+  }
+  function clearQuick(){ quickEl.innerHTML=''; }
+
+  // ---------------- steps ----------------
+  // step: { lines:[..], field, quick:[{label,value}]|fn, placeholder, route(text)->value, validate(text), retry, capture, next|end }
+  var STEPS = {
+    start: {
+      lines: function(){ return [ CONFIG.greeting.replace('{short}', CONFIG.shortName) ]; },
+      firstMeta: "Replied in 2s",
+      field: 'issue',
+      quick: function(){ return CONFIG.services.map(function(s){ return { label:s.label, value:s.label }; }); },
+      placeholder: "Describe the problem…",
+      next: 'urgency'
+    },
+    urgency: {
+      lines: function(){ return [ "Got it — <b>"+esc(lead.issue)+"</b>. Is this an emergency (water flowing, no heat right now), or can it wait for a scheduled visit?" ]; },
+      field: 'urgency',
+      quick: function(){ return [ {label:"🚨 It's an emergency", value:"Emergency"}, {label:"📅 Can be scheduled", value:"Scheduled"} ]; },
+      placeholder: "Emergency, or can it wait?",
+      route: function(t){ t=t.toLowerCase(); return /emerg|now|asap|flood|urgent|right now|straight/.test(t) ? "Emergency" : "Scheduled"; },
+      next: 'name'
+    },
+    name: {
+      lines: ["No problem, I'll sort that. What's your <b>name</b>?"],
+      field: 'name', placeholder: "Type your name…", next: 'phone'
+    },
+    phone: {
+      lines: function(){ return [ "Thanks "+esc(lead.name)+". Best <b>phone number</b> to reach you on?" ]; },
+      field: 'phone', placeholder: "Your mobile number…",
+      validate: function(t){ return (t.match(/\d/g)||[]).length>=7; },
+      retry: "Hmm, that doesn't look like a full number — mind popping it in again?",
+      next: 'area'
+    },
+    area: {
+      lines: ["Perfect. Which part of Dublin are you in?"],
+      field: 'area',
+      quick: function(){ return [ {label:"North Dublin",value:"North Dublin"}, {label:"South Dublin",value:"South Dublin"}, {label:"City Centre",value:"City Centre"} ]; },
+      placeholder: "Your area or Eircode…", next: 'slot'
+    },
+    slot: {
+      lines: function(){ return [ (lead.urgency==='Emergency' ? "An engineer can be with you shortly. " : "Here's the next availability. ")+"Which works best?" ]; },
+      field: 'slot',
+      quick: function(){ return lead.urgency==='Emergency'
+          ? [ {label:"Now — within 2 hrs", value:"Today, within 2 hours"}, {label:"This evening", value:"This evening"} ]
+          : [ {label:"Tomorrow AM", value:"Tomorrow, 9–11am"}, {label:"Tomorrow PM", value:"Tomorrow, 2–4pm"}, {label:"Saturday AM", value:"Saturday, 9–11am"} ]; },
+      placeholder: "Tell me a time that suits…", next: 'confirm'
+    },
+    confirm: {
+      capture: true,
+      lines: function(){ return [ "✅ <b>You're booked in — "+esc(lead.slot)+".</b><br>I've passed your details to the "+esc(CONFIG.shortName)+" team and they'll text to confirm shortly. Anything else, "+esc(lead.name)+"?" ]; },
+      meta: "Booked in under 60s",
+      quick: function(){ return [ {label:"That's everything, thanks!", value:"That's everything, thanks!", goto:'end'}, {label:"Change my time", value:"Change my time", goto:'slot'} ]; },
+      nav: true
+    },
+    end: {
+      lines: ["Brilliant — talk soon. If anything changes, just message here anytime. 👋"],
+      done: true
+    }
+  };
+
+  function lines(step){ return typeof step.lines==='function' ? step.lines() : (step.lines||[]); }
+  function quickOf(step){ return typeof step.quick==='function' ? step.quick() : step.quick; }
+
+  function go(id){
+    var step=STEPS[id]; current=step; current._id=id;
+    clearQuick();
+    var arr=lines(step), i=0;
+    (function emit(){
+      if(i>=arr.length){ afterLines(step); return; }
+      var text=arr[i++]; var meta=(i===1 && step.firstMeta)?step.firstMeta:(i===arr.length?step.meta:null);
+      typing();
+      setTimeout(function(){ stopTyping(); addMsg('bot',text,meta); emit(); }, 620+Math.random()*260);
+    })();
+  }
+  function afterLines(step){
+    if(step.capture){ recordLead(); }
+    var q=quickOf(step);
+    if(q) setQuick(q);
+    // composer: enabled when the step has a field to fill (type OR tap). Navigation/done steps: nudge-only.
+    if(step.field) setComposer(true, step.placeholder);
+    else if(step.done) setComposer(true, "Message us anytime…");
+    else setComposer(true, "Type a reply…"); // nav step (confirm) still lets them type
+  }
+
+  function choose(opt){
+    clearQuick();
+    addMsg('me', esc(opt.value||opt.label), nowTime());
+    if(current && current.field) lead[current.field]=opt.value!=null?opt.value:opt.label;
+    var nxt = opt.goto || (current && current.next);
+    setComposer(false, 'Type a message…');
+    setTimeout(function(){ if(nxt) go(nxt); }, 300);
+  }
+
+  function sendTyped(){
+    if(inputEl.disabled) return;
+    var v=inputEl.value.trim(); if(!v) return;
+    var step=current;
+    if(step && step.field){
+      // validation (e.g., phone)
+      if(step.validate && !step.validate(v)){
+        addMsg('me', esc(v), nowTime()); inputEl.value='';
+        typing(); setTimeout(function(){ stopTyping(); addMsg('bot', step.retry||"Sorry, could you try that again?"); }, 600);
+        return;
+      }
+      var val = step.route ? step.route(v) : v;
+      addMsg('me', esc(v), nowTime()); inputEl.value='';
+      lead[step.field]=val;
+      setComposer(false);
+      setTimeout(function(){ if(step.next) go(step.next); }, 300);
+    } else if(step && step.done){
+      addMsg('me', esc(v), nowTime()); inputEl.value='';
+      typing(); setTimeout(function(){ stopTyping(); addMsg('bot',"Anytime 🙂 The team will be in touch. Take care!"); }, 600);
+    } else {
+      // navigation step — gentle guide back to the buttons
+      addMsg('me', esc(v), nowTime()); inputEl.value='';
+      typing(); setTimeout(function(){ stopTyping(); addMsg('bot',"👍 Tap one of the options above and I'll sort it right away."); }, 600);
+    }
+  }
+  window.sendTyped=sendTyped;
+  inputEl.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); sendTyped(); } });
+
+  // ---------------- lead capture (once; updates on change) ----------------
+  function leadCardHTML(){
+    var hot=lead.urgency==='Emergency';
+    return '<div class="lc-top"><span class="who">'+esc(lead.name||'New lead')+'</span>'+
+      '<span class="tag '+(hot?'hot':'')+'">'+(hot?'🚨 EMERGENCY':'✅ QUALIFIED')+'</span></div>'+
+      '<dl>'+
+      '<dt>Issue</dt><dd>'+esc(lead.issue||'—')+'</dd>'+
+      '<dt>Phone</dt><dd>'+esc(lead.phone||'—')+'</dd>'+
+      '<dt>Area</dt><dd>'+esc(lead.area||'—')+'</dd>'+
+      '<dt>Booked</dt><dd>'+esc(lead.slot||'—')+'</dd>'+
+      '<dt>Captured</dt><dd>'+nowTime()+' · via AI agent</dd></dl>';
+  }
+  function recordLead(){
+    var list=$('leadList');
+    if(leadCaptured && leadCardEl){ leadCardEl.innerHTML=leadCardHTML(); return; } // update in place
+    var empty=list.querySelector('.empty'); if(empty) list.innerHTML='';
+    captured++; $('statCaptured').textContent=captured;
+    leadCardEl=document.createElement('div'); leadCardEl.className='lead-card'; leadCardEl.innerHTML=leadCardHTML();
+    list.insertBefore(leadCardEl, list.firstChild);
+    leadCaptured=true;
+  }
+
+  // ---------------- open / close / views ----------------
+  function openChat(userInitiated){
+    chatEl.classList.add('open'); launcherEl.style.display='none';
+    if(isMobile()) fabEl.classList.add('hidden-m');
+    if(!started){ started=true; setTimeout(function(){ go('start'); }, 360); }
+  }
+  function closeChat(){ chatEl.classList.remove('open'); launcherEl.style.display='flex'; fabEl.classList.remove('hidden-m'); }
+  window.openChat=openChat; window.closeChat=closeChat;
+
+  function setView(v){
+    $('tab-customer').classList.toggle('on', v==='customer');
+    $('tab-owner').classList.toggle('on', v==='owner');
+    $('owner').classList.toggle('open', v==='owner');
+  }
+  window.setView=setView;
+  $('owner').addEventListener('click', function(e){ if(e.target===this) setView('customer'); });
+
+  // ---------------- auto demo (records in one click) ----------------
+  var demoRunningLock=false;
+  var SCRIPT=[
+    {t:'quick', label:'💧 Leak / burst pipe'},
+    {t:'quick', label:"🚨 It's an emergency"},
+    {t:'type',  val:'Sarah Byrne'},
+    {t:'type',  val:'087 555 0148'},
+    {t:'quick', label:'South Dublin'},
+    {t:'quick', label:'Now — within 2 hrs'},
+    {t:'quick', label:"That's everything, thanks!"}
+  ];
+  function clickQuick(label){ var b=quickEl.querySelectorAll('button'); for(var i=0;i<b.length;i++){ if(b[i].textContent===label){ b[i].click(); return true; } } return false; }
+  function typeInto(text, done){
+    setComposer(true); var j=0;
+    (function tick(){ if(j<=text.length){ inputEl.value=text.slice(0,j++); setTimeout(tick,42); } else { setTimeout(function(){ sendTyped(); done&&done(); },320); } })();
+  }
+  function playDemo(){
+    if(demoRunning) return; demoRunning=true; demoRunningLock=false;
+    fabEl.classList.add('running'); fabEl.textContent='● Demo running…';
+    lead={}; started=false; leadCaptured=false; leadCardEl=null; current=null;
+    msgsEl.innerHTML=''; clearQuick(); setView('customer'); openChat();
+    var i=0;
+    function step(){
+      if(i>=SCRIPT.length){ fabEl.classList.remove('running'); fabEl.textContent='▶ Play demo'; demoRunning=false; setTimeout(function(){ setView('owner'); },900); return; }
+      var s=SCRIPT[i++];
+      if(s.t==='quick'){ if(!clickQuick(s.label)){ setTimeout(function(){ i--; step(); }, 500); return; } setTimeout(step,1350); }
+      else { typeInto(s.val, function(){ setTimeout(step,1050); }); }
+    }
+    setTimeout(step, 1500);
+  }
+  window.playDemo=playDemo;
+
+  // ---------------- boot ----------------
+  applyConfig();
+  setComposer(false, 'Tap “Get help now” to start…');
+  // auto-open only on desktop, so mobile visitors still see the site + the demo button
+  if(!isMobile()) setTimeout(function(){ if(!started && !chatEl.classList.contains('open')) openChat(); }, 1700);
+})();
+</script>
+</body>
+</html>
