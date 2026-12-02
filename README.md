@@ -31,4 +31,4 @@ contact, area), booked into a slot, and the owner is notified, with a lead-inbox
 Just open `index.html` in any browser. No server or keys required.
 
 ---
-Built by [Aleksandrs Drozdovs](https://aleksandrs-portfolio.vercel.app) · Dublin, 2026.
+Designed and directed by [Aleksandrs Drozdovs](https://aleksandrs-portfolio.vercel.app), built with Claude Code · Dublin, 2026.
